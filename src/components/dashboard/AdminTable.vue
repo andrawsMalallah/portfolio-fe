@@ -1,0 +1,69 @@
+<template>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th v-for="column in columns" :key="column.key">{{ column.label }}</th>
+          <th v-if="$slots.actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-if="loading">
+          <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="loading-text">
+            Loading…
+          </td>
+        </tr>
+        <tr v-else-if="!items.length">
+          <td :colspan="columns.length + ($slots.actions ? 1 : 0)" class="empty-text">
+            No items found.
+          </td>
+        </tr>
+        <tr v-for="item in items" v-else :key="item.id">
+          <td v-for="column in columns" :key="column.key">
+            <slot :name="`cell-${column.key}`" :item="item">
+              {{ formatCell(item, column) }}
+            </slot>
+          </td>
+          <td v-if="$slots.actions" class="admin-table__actions">
+            <slot name="actions" :item="item" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
+
+<script setup>
+defineProps({
+  columns: {
+    type: Array,
+    required: true,
+  },
+  items: {
+    type: Array,
+    default: () => [],
+  },
+  loading: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+function formatCell(item, column) {
+  const value = item[column.key]
+
+  if (column.formatter) {
+    return column.formatter(value, item)
+  }
+
+  if (Array.isArray(value)) {
+    return value.join(', ')
+  }
+
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No'
+  }
+
+  return value ?? '—'
+}
+</script>

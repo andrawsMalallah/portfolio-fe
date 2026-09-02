@@ -33,12 +33,6 @@
             <label class="form-label" for="project-sort">Sort Order</label>
             <input id="project-sort" v-model.number="form.sort_order" type="number" class="form-input" min="0" />
           </div>
-          <div class="form-group">
-            <label class="checkbox-label">
-              <input v-model="form.featured" type="checkbox" />
-              Featured
-            </label>
-          </div>
         </div>
 
         <div class="form-group">
@@ -65,11 +59,11 @@
         <div class="admin-form-grid">
           <div class="form-group">
             <label class="form-label">Thumbnail</label>
-            <ImageUploader v-model="form.thumbnail_path" />
+            <ImageUploader :key="`thumbnail-${uploaderKey}`" v-model="form.thumbnail_path" />
           </div>
           <div class="form-group">
             <label class="form-label">Cover Image</label>
-            <ImageUploader v-model="form.cover_image_path" />
+            <ImageUploader :key="`cover-${uploaderKey}`" v-model="form.cover_image_path" />
           </div>
         </div>
 
@@ -90,16 +84,31 @@
       </form>
     </div>
 
+    <p v-if="tableError" class="form-error">{{ tableError }}</p>
+
     <AdminTable
       :columns="columns"
       :items="projects"
       :loading="loading"
     >
+      <template #cell-featured="{ item }">
+        <div class="admin-table__toggle-cell">
+          <ToggleSwitch
+            :model-value="item.featured"
+            :label="`Active: ${item.name}`"
+            :disabled="isToggling(item.id)"
+            @update:model-value="(value) => toggleActive(item, value)"
+          />
+        </div>
+      </template>
+
       <template #actions="{ item }">
         <button type="button" class="btn btn--small" @click="editProject(item)">Edit</button>
         <button type="button" class="btn btn--small btn--danger" @click="deleteProject(item.id)">Delete</button>
       </template>
     </AdminTable>
+
+    <AdminPagination :meta="paginationMeta" @page-change="changePage" />
   </div>
 </template>
 
@@ -107,7 +116,11 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { projectsService } from '@/services/projects.service'
 import AdminTable from '@/components/dashboard/AdminTable.vue'
+import AdminPagination from '@/components/dashboard/AdminPagination.vue'
 import ImageUploader from '@/components/dashboard/ImageUploader.vue'
+import ToggleSwitch from '@/components/dashboard/ToggleSwitch.vue'
+
+const toggleColumnClass = 'admin-table__col--toggle'
 
 const projects = ref([])
 const loading = ref(true)
@@ -115,6 +128,11 @@ const saving = ref(false)
 const editingId = ref(null)
 const formError = ref('')
 const formSuccess = ref('')
+const tableError = ref('')
+const uploaderKey = ref(0)
+const currentPage = ref(1)
+const paginationMeta = ref(null)
+const toggling = ref(null)
 
 const form = reactive({
   name: '',
@@ -128,7 +146,6 @@ const form = reactive({
   live_url: '',
   repo_url: '',
   status: 'live',
-  featured: false,
   sort_order: 0,
 })
 
@@ -140,20 +157,40 @@ const techStackInput = computed({
 })
 
 const columns = [
-  { key: 'name', label: 'Name' },
-  { key: 'slug', label: 'Slug' },
-  { key: 'status', label: 'Status' },
-  { key: 'featured', label: 'Featured' },
-  { key: 'sort_order', label: 'Order' },
+  { key: 'name', label: 'Name', stackOnMobile: true },
+  { key: 'slug', label: 'Slug', stackOnMobile: true },
+  { key: 'status', label: 'Status', stackOnMobile: true },
+  { key: 'featured', label: 'Active', cellClass: toggleColumnClass },
+  { key: 'sort_order', label: 'Order', stackOnMobile: true },
 ]
+
+function isToggling(id) {
+  return toggling.value === id
+}
 
 async function loadProjects() {
   loading.value = true
+  tableError.value = ''
+
   try {
-    projects.value = await projectsService.getAdminList()
+    const result = await projectsService.getAdminList(currentPage.value)
+    projects.value = result.items
+    paginationMeta.value = result.meta
+
+    if (result.meta && result.meta.last_page > 0 && currentPage.value > result.meta.last_page) {
+      currentPage.value = result.meta.last_page
+      await loadProjects()
+    }
+  } catch (err) {
+    tableError.value = err.response?.data?.message || 'Failed to load projects.'
   } finally {
     loading.value = false
   }
+}
+
+function changePage(page) {
+  currentPage.value = page
+  loadProjects()
 }
 
 function resetForm() {
@@ -170,11 +207,11 @@ function resetForm() {
     live_url: '',
     repo_url: '',
     status: 'live',
-    featured: false,
     sort_order: 0,
   })
   formError.value = ''
   formSuccess.value = ''
+  uploaderKey.value += 1
 }
 
 function editProject(project) {
@@ -191,11 +228,11 @@ function editProject(project) {
     live_url: project.live_url || '',
     repo_url: project.repo_url || '',
     status: project.status,
-    featured: project.featured,
     sort_order: project.sort_order,
   })
   formError.value = ''
   formSuccess.value = ''
+  uploaderKey.value += 1
 }
 
 async function handleSave() {
@@ -208,7 +245,7 @@ async function handleSave() {
       await projectsService.update(editingId.value, { ...form })
       formSuccess.value = 'Project updated.'
     } else {
-      await projectsService.create({ ...form })
+      await projectsService.create({ ...form, featured: false })
       formSuccess.value = 'Project created.'
     }
     resetForm()
@@ -222,14 +259,30 @@ async function handleSave() {
   }
 }
 
+async function toggleActive(project, value) {
+  toggling.value = project.id
+  tableError.value = ''
+
+  try {
+    await projectsService.update(project.id, { featured: value })
+    project.featured = value
+  } catch (err) {
+    tableError.value = err.response?.data?.message || 'Failed to update active status.'
+  } finally {
+    toggling.value = null
+  }
+}
+
 async function deleteProject(id) {
-  if (!confirm('Delete this project?')) return
+  if (!confirm('Delete this project?')) {
+    return
+  }
 
   try {
     await projectsService.remove(id)
     await loadProjects()
   } catch (err) {
-    formError.value = err.response?.data?.message || 'Delete failed.'
+    tableError.value = err.response?.data?.message || 'Delete failed.'
   }
 }
 

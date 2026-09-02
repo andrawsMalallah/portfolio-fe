@@ -3,8 +3,14 @@
     <table class="admin-table">
       <thead>
         <tr>
-          <th v-for="column in columns" :key="column.key">{{ column.label }}</th>
-          <th v-if="$slots.actions">Actions</th>
+          <th
+            v-for="column in columns"
+            :key="column.key"
+            :class="column.cellClass"
+          >
+            {{ column.label }}
+          </th>
+          <th v-if="$slots.actions" class="admin-table__col--actions">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -19,13 +25,24 @@
           </td>
         </tr>
         <tr v-for="item in items" v-else :key="item.id">
-          <td v-for="column in columns" :key="column.key">
+          <td
+            v-for="column in columns"
+            :key="column.key"
+            :class="cellClass(column)"
+            :data-label="column.label"
+          >
             <slot :name="`cell-${column.key}`" :item="item">
               {{ formatCell(item, column) }}
             </slot>
           </td>
-          <td v-if="$slots.actions" class="admin-table__actions">
-            <slot name="actions" :item="item" />
+          <td
+            v-if="$slots.actions"
+            class="admin-table__col--actions"
+            data-label="Actions"
+          >
+            <div class="admin-table__actions">
+              <slot name="actions" :item="item" />
+            </div>
           </td>
         </tr>
       </tbody>
@@ -65,5 +82,12 @@ function formatCell(item, column) {
   }
 
   return value ?? '—'
+}
+
+function cellClass(column) {
+  return [
+    column.cellClass,
+    column.stackOnMobile ? 'admin-table__cell--stack' : undefined,
+  ]
 }
 </script>

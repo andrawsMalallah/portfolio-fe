@@ -1,8 +1,12 @@
 <template>
   <div class="login-page">
-    <div class="login-card">
-      <h1 class="login-card__title">Admin Login</h1>
-      <p class="login-card__subtitle">Sign in to manage your portfolio</p>
+    <div class="ambient-layer ambient-grid" aria-hidden="true"></div>
+    <div class="ambient-layer ambient-glow" aria-hidden="true"></div>
+
+    <div class="login-card hud-frame hud-frame--static">
+      <p class="page-header__eyebrow">Admin access</p>
+      <h1 class="login-card__title">Sign in</h1>
+      <p class="login-card__subtitle">Manage your portfolio content</p>
 
       <form @submit.prevent="handleLogin">
         <div class="form-group">
@@ -32,7 +36,7 @@
         <p v-if="authStore.error" class="form-error">{{ authStore.error }}</p>
 
         <button type="submit" class="btn btn--primary btn--full" :disabled="authStore.loading">
-          {{ authStore.loading ? 'Signing in…' : 'Sign In' }}
+          {{ authStore.loading ? 'Signing in…' : 'Sign in' }}
         </button>
       </form>
     </div>
@@ -51,10 +55,18 @@ const route = useRoute()
 const email = ref('')
 const password = ref('')
 
+function safeRedirect(target) {
+  if (typeof target === 'string' && target.startsWith('/') && !target.startsWith('//')) {
+    return target
+  }
+
+  return '/dashboard'
+}
+
 async function handleLogin() {
   try {
     await authStore.login(email.value, password.value)
-    const redirect = route.query.redirect || '/dashboard'
+    const redirect = safeRedirect(route.query.redirect)
     router.push(redirect)
   } catch {
     // Error shown via authStore.error

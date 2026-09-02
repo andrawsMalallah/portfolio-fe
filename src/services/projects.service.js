@@ -1,5 +1,12 @@
 import api from './api'
 
+function parsePaginatedResponse(data) {
+  return {
+    items: data.data ?? [],
+    meta: data.meta ?? null,
+  }
+}
+
 export const projectsService = {
   async getPublicList(params = {}) {
     const { data } = await api.get('/projects', { params })
@@ -11,14 +18,9 @@ export const projectsService = {
     return data.data ?? data
   },
 
-  async getAdminList() {
-    const { data } = await api.get('/admin/projects')
-    return data.data ?? data
-  },
-
-  async getAdminById(id) {
-    const { data } = await api.get(`/admin/projects/${id}`)
-    return data.data ?? data
+  async getAdminList(page = 1) {
+    const { data } = await api.get('/admin/projects', { params: { page } })
+    return parsePaginatedResponse(data)
   },
 
   async create(payload) {
@@ -33,16 +35,6 @@ export const projectsService = {
 
   async remove(id) {
     const { data } = await api.delete(`/admin/projects/${id}`)
-    return data
-  },
-
-  async addImage(projectId, payload) {
-    const { data } = await api.post(`/admin/projects/${projectId}/images`, payload)
-    return data.data ?? data
-  },
-
-  async removeImage(projectId, imageId) {
-    const { data } = await api.delete(`/admin/projects/${projectId}/images/${imageId}`)
     return data
   },
 }

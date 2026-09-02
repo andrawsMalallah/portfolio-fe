@@ -1,26 +1,47 @@
 :root {
-  --color-bg: #0a0e14;
-  --color-bg-elevated: #111820;
-  --color-bg-input: #0d1219;
-  --color-border: #1e2a3a;
-  --color-border-accent: #00e5ff33;
-  --color-text: #e8edf4;
-  --color-text-muted: #8b9cb3;
-  --color-accent: #00e5ff;
-  --color-accent-dim: #00b8cc;
+  /* Void palette — deep space with phosphor accents */
+  --color-bg: #050709;
+  --color-bg-elevated: #0a0e14;
+  --color-bg-panel: #0c1119;
+  --color-bg-input: #080c12;
+  --color-border: #1a2433;
+  --color-border-bright: #2a3a52;
+  --color-border-accent: #00f0ff44;
+  --color-text: #dce8f4;
+  --color-text-muted: #6b8299;
+  --color-text-dim: #4a5f73;
+  --color-accent: #00f0ff;
+  --color-accent-dim: #00b8c9;
+  --color-accent-glow: #00f0ff33;
+  --color-secondary: #c97b45;
+  --color-secondary-dim: #a86438;
   --color-danger: #ff4d6a;
   --color-success: #3dd68c;
   --color-warning: #ffb020;
-  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  --font-mono: 'Cascadia Code', 'Consolas', monospace;
+
+  /* Typography */
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* Spacing */
   --space-xs: 0.25rem;
   --space-sm: 0.5rem;
   --space-md: 1rem;
   --space-lg: 1.5rem;
   --space-xl: 2rem;
   --space-2xl: 3rem;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --max-width: 1200px;
-  --nav-height: 64px;
+  --space-3xl: 5rem;
+
+  /* Layout */
+  --radius-sm: 0;
+  --radius-md: 0;
+  --max-width: 1180px;
+  --nav-height: 72px;
+  --corner-cut: 10px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 0.15s var(--ease-out);
+  --transition-base: 0.25s var(--ease-out);
 }

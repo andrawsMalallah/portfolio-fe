@@ -29,7 +29,14 @@
             >
               Mark Read
             </button>
-            <span v-else class="message-item__meta">Read</span>
+            <span v-else class="message-item__read-label">Read</span>
+            <button
+              type="button"
+              class="btn btn--small btn--danger"
+              @click="deleteMessage(message.id)"
+            >
+              Delete
+            </button>
           </div>
         </div>
         <p v-if="message.subject"><strong>Subject:</strong> {{ message.subject }}</p>
@@ -37,28 +44,45 @@
         <p class="message-item__meta">{{ formatDate(message.created_at) }}</p>
       </article>
     </div>
+
+    <AdminPagination :meta="paginationMeta" @page-change="changePage" />
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
 import { messagesService } from '@/services/messages.service'
+import AdminPagination from '@/components/dashboard/AdminPagination.vue'
 
 const messages = ref([])
 const loading = ref(true)
 const error = ref('')
+const currentPage = ref(1)
+const paginationMeta = ref(null)
 
 async function loadMessages() {
   loading.value = true
   error.value = ''
 
   try {
-    messages.value = await messagesService.getAdminList()
+    const result = await messagesService.getAdminList(currentPage.value)
+    messages.value = result.items
+    paginationMeta.value = result.meta
+
+    if (result.meta && result.meta.last_page > 0 && currentPage.value > result.meta.last_page) {
+      currentPage.value = result.meta.last_page
+      await loadMessages()
+    }
   } catch (err) {
     error.value = err.response?.data?.message || 'Failed to load messages.'
   } finally {
     loading.value = false
   }
+}
+
+function changePage(page) {
+  currentPage.value = page
+  loadMessages()
 }
 
 async function markRead(id) {
@@ -70,6 +94,19 @@ async function markRead(id) {
     }
   } catch (err) {
     error.value = err.response?.data?.message || 'Failed to update message.'
+  }
+}
+
+async function deleteMessage(id) {
+  if (!confirm('Delete this message?')) {
+    return
+  }
+
+  try {
+    await messagesService.remove(id)
+    await loadMessages()
+  } catch (err) {
+    error.value = err.response?.data?.message || 'Failed to delete message.'
   }
 }
 

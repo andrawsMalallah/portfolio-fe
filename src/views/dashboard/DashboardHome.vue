@@ -6,25 +6,23 @@
     </header>
 
     <div class="dashboard-stats">
-      <div class="dashboard-stat">
+      <div class="dashboard-stat hud-frame hud-frame--static">
         <div class="dashboard-stat__value">{{ stats.projects }}</div>
         <div class="dashboard-stat__label">Projects</div>
       </div>
-      <div class="dashboard-stat">
+      <div class="dashboard-stat hud-frame hud-frame--static">
         <div class="dashboard-stat__value">{{ stats.pages }}</div>
         <div class="dashboard-stat__label">Pages</div>
       </div>
-      <div class="dashboard-stat">
+      <div class="dashboard-stat hud-frame hud-frame--static">
         <div class="dashboard-stat__value">{{ stats.messages }}</div>
         <div class="dashboard-stat__label">Messages</div>
       </div>
-      <div class="dashboard-stat">
+      <div class="dashboard-stat hud-frame hud-frame--static">
         <div class="dashboard-stat__value">{{ stats.unread }}</div>
         <div class="dashboard-stat__label">Unread</div>
       </div>
     </div>
-
-    <p class="empty-text">Dashboard overview — full design pass coming later.</p>
   </div>
 </template>
 
@@ -47,14 +45,14 @@ const stats = reactive({
 onMounted(async () => {
   try {
     const [projects, pages, messages] = await Promise.all([
-      projectsService.getAdminList(),
+      projectsService.getAdminList(1),
       pagesService.getAdminList(),
-      messagesService.getAdminList(),
+      messagesService.getAdminList(1),
     ])
-    stats.projects = projects.length
+    stats.projects = projects.meta?.total ?? projects.items.length
     stats.pages = pages.length
-    stats.messages = messages.length
-    stats.unread = messages.filter((m) => !m.is_read).length
+    stats.messages = messages.meta?.total ?? messages.items.length
+    stats.unread = messages.unreadCount ?? 0
   } catch {
     // Stats remain at 0 on error
   }

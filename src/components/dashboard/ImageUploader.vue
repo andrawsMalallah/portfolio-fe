@@ -1,7 +1,7 @@
 <template>
   <div class="image-uploader">
-    <div v-if="previewUrl || modelValue" class="image-uploader__preview">
-      <img :src="previewUrl || modelValue" alt="Upload preview" />
+    <div v-if="displaySrc" class="image-uploader__preview">
+      <img :src="displaySrc" alt="Upload preview" />
     </div>
     <input
       ref="fileInput"
@@ -18,7 +18,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { settingsService } from '@/services/settings.service'
 
 const props = defineProps({
@@ -28,12 +28,50 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['update:modelValue', 'uploaded'])
+const emit = defineEmits(['update:modelValue'])
 
 const fileInput = ref(null)
 const previewUrl = ref('')
 const uploading = ref(false)
 const error = ref('')
+
+const displaySrc = computed(() => {
+  if (previewUrl.value) {
+    return previewUrl.value
+  }
+
+  return storageUrl(props.modelValue)
+})
+
+function storageUrl(path) {
+  if (!path) {
+    return ''
+  }
+
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path
+  }
+
+  const apiUrl = import.meta.env.VITE_API_URL
+  if (!apiUrl) {
+    return ''
+  }
+
+  const apiBase = apiUrl.replace(/\/api\/?$/, '')
+
+  return `${apiBase}/storage/${path.replace(/^\//, '')}`
+}
+
+function clearPreview() {
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+    previewUrl.value = ''
+  }
+
+  if (fileInput.value) {
+    fileInput.value.value = ''
+  }
+}
 
 function triggerFileInput() {
   fileInput.value?.click()
@@ -41,8 +79,11 @@ function triggerFileInput() {
 
 async function handleFileChange(event) {
   const file = event.target.files?.[0]
-  if (!file) return
+  if (!file) {
+    return
+  }
 
+  clearPreview()
   previewUrl.value = URL.createObjectURL(file)
   uploading.value = true
   error.value = ''
@@ -50,13 +91,21 @@ async function handleFileChange(event) {
   try {
     const result = await settingsService.uploadImage(file)
     emit('update:modelValue', result.path)
-    emit('uploaded', result)
   } catch (err) {
     error.value = err.response?.data?.message || 'Upload failed.'
-    previewUrl.value = ''
+    clearPreview()
   } finally {
     uploading.value = false
     event.target.value = ''
   }
 }
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (!value) {
+      clearPreview()
+    }
+  },
+)
 </script>

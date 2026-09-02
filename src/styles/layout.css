@@ -2,6 +2,14 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+
+.public-layout__content {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 .public-nav {
@@ -9,8 +17,26 @@
   top: 0;
   z-index: 100;
   height: var(--nav-height);
-  background: var(--color-bg-elevated);
+  background: rgba(5, 7, 9, 0.85);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
+}
+
+.public-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: var(--space-lg);
+  right: var(--space-lg);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-accent) 0%,
+    transparent 30%,
+    transparent 70%,
+    var(--color-secondary) 100%
+  );
+  opacity: 0.5;
 }
 
 .public-nav__inner {
@@ -29,6 +55,7 @@
   align-items: center;
   gap: var(--space-md);
   color: var(--color-text);
+  transition: color var(--transition-fast);
 }
 
 .public-nav__brand:hover {
@@ -36,40 +63,98 @@
 }
 
 .public-nav__logo {
-  width: 36px;
-  height: 36px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-sm);
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border-bright);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.65rem;
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-accent);
+  text-shadow: 0 0 14px var(--color-accent-glow);
+  position: relative;
+  clip-path: polygon(
+    0 6px, 6px 0,
+    calc(100% - 6px) 0, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 6px) 100%,
+    6px 100%, 0 calc(100% - 6px)
+  );
+}
+
+.public-nav__logo::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-top: 1px solid var(--color-accent);
+  border-left: 1px solid var(--color-accent);
+}
+
+.public-nav__logo::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border-bottom: 1px solid var(--color-accent);
+  border-right: 1px solid var(--color-accent);
+  opacity: 0.5;
 }
 
 .public-nav__title {
-  font-weight: 600;
-  font-size: 1rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+
+.public-nav__title--short {
+  display: none;
 }
 
 .public-nav__links {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-xs);
 }
 
 .public-nav__link {
+  position: relative;
+  padding: var(--space-sm) var(--space-md);
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
+  transition: color var(--transition-fast);
+}
+
+.public-nav__link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: var(--space-md);
+  right: var(--space-md);
+  height: 1px;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--transition-base);
 }
 
 .public-nav__link:hover,
-.public-nav__link.router-link-active {
+.public-nav__link.router-link-exact-active {
   color: var(--color-accent);
+}
+
+.public-nav__link.router-link-exact-active::after {
+  transform: scaleX(1);
+  box-shadow: 0 0 8px var(--color-accent-glow);
 }
 
 .public-main {
@@ -80,16 +165,47 @@
   border-top: 1px solid var(--color-border);
   padding: var(--space-lg);
   text-align: center;
-  color: var(--color-text-muted);
-  font-size: 0.85rem;
+  color: var(--color-text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  position: relative;
+  z-index: 1;
 }
 
-@media (max-width: 640px) {
-  .public-nav__links {
-    gap: var(--space-md);
+@media (max-width: 768px) {
+  .public-nav {
+    height: var(--nav-height);
+  }
+
+  .public-nav__inner {
+    flex-wrap: nowrap;
+    padding: 0 var(--space-lg);
+  }
+
+  .public-nav__links--desktop {
+    display: none;
+  }
+
+  .public-nav__title--full {
+    display: none;
+  }
+
+  .public-nav__title--short {
+    display: inline;
   }
 
   .public-nav__title {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 12rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .public-nav__title {
+    max-width: 9rem;
   }
 }

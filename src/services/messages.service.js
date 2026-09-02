@@ -1,18 +1,35 @@
 import api from './api'
 
+function parsePaginatedResponse(data) {
+  return {
+    items: data.data ?? [],
+    meta: data.meta ?? null,
+  }
+}
+
 export const messagesService = {
   async submitContact(payload) {
     const { data } = await api.post('/contact', payload)
     return data.data ?? data
   },
 
-  async getAdminList() {
-    const { data } = await api.get('/admin/messages')
-    return data.data ?? data
+  async getAdminList(page = 1) {
+    const { data } = await api.get('/admin/messages', { params: { page } })
+
+    return {
+      items: data.data ?? [],
+      meta: data.meta ?? null,
+      unreadCount: data.unread_count ?? 0,
+    }
   },
 
   async markRead(id, isRead = true) {
     const { data } = await api.patch(`/admin/messages/${id}`, { is_read: isRead })
     return data.data ?? data
+  },
+
+  async remove(id) {
+    const { data } = await api.delete(`/admin/messages/${id}`)
+    return data
   },
 }

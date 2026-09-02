@@ -31,11 +31,6 @@ const router = createRouter({
           name: 'contact',
           component: () => import('@/views/public/Contact.vue'),
         },
-        {
-          path: ':slug',
-          name: 'dynamic-page',
-          component: () => import('@/views/public/DynamicPage.vue'),
-        },
       ],
     },
     {
@@ -73,6 +68,11 @@ const router = createRouter({
           path: 'settings',
           name: 'dashboard-settings',
           component: () => import('@/views/dashboard/Settings.vue'),
+        },
+        {
+          path: 'profile',
+          name: 'dashboard-profile',
+          component: () => import('@/views/dashboard/Profile.vue'),
         },
       ],
     },

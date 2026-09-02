@@ -11,19 +11,9 @@ export const settingsService = {
     return data.data ?? data
   },
 
-  async create(payload) {
-    const { data } = await api.post('/admin/site-settings', payload)
-    return data.data ?? data
-  },
-
   async update(id, payload) {
     const { data } = await api.put(`/admin/site-settings/${id}`, payload)
     return data.data ?? data
-  },
-
-  async remove(id) {
-    const { data } = await api.delete(`/admin/site-settings/${id}`)
-    return data
   },
 
   async uploadImage(file) {

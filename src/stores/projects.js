@@ -38,19 +38,5 @@ export const useProjectsStore = defineStore('projects', {
         this.loading = false
       }
     },
-
-    async fetchAdminProjects() {
-      this.loading = true
-      this.error = null
-
-      try {
-        this.projects = await projectsService.getAdminList()
-      } catch (error) {
-        this.error = error.response?.data?.message || 'Failed to load projects.'
-        throw error
-      } finally {
-        this.loading = false
-      }
-    },
   },
 })
